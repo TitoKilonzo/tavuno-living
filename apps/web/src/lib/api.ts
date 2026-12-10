@@ -1,0 +1,3 @@
+const API=import.meta.env.VITE_API_URL||'http://localhost:4000';
+export async function request<T>(path:string,init:RequestInit={}):Promise<T>{const response=await fetch(`${API}/api${path}`,{...init,credentials:'include',headers:{'Content-Type':'application/json',...(init.headers||{})}});if(response.status===204)return undefined as T;const data=await response.json().catch(()=>({error:'Unexpected server response'}));if(!response.ok)throw new Error(data.error||'Request failed');return data as T;}
+export type Product={id:string;name:string;slug:string;description:string;sku:string;price:number;compareAtPrice:number|null;stock:number;featured:boolean;category:{name:string;slug:string};images:{url:string;alt:string}[]};

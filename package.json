@@ -1,0 +1,23 @@
+{
+  "name": "tavuno-living-commerce",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,green \"npm run dev -w @tavuno/api\" \"npm run dev -w @tavuno/web\"",
+    "build": "npm run build -w @tavuno/api && npm run build -w @tavuno/web",
+    "db:generate": "npm run db:generate -w @tavuno/api",
+    "db:migrate": "npm run db:migrate -w @tavuno/api",
+    "db:seed": "npm run db:seed -w @tavuno/api",
+    "test": "npm run test -w @tavuno/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}

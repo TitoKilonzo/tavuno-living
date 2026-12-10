@@ -1,0 +1,2 @@
+const required=['DATABASE_URL','JWT_SECRET','WEB_ORIGIN','API_PUBLIC_URL'];
+export function validateEnvironment(){for(const key of required){if(!process.env[key])throw new Error(`Missing required environment variable: ${key}`);}if((process.env.JWT_SECRET??'').length<32)throw new Error('JWT_SECRET must contain at least 32 characters');if(process.env.NODE_ENV==='production'&&process.env.WEB_ORIGIN?.startsWith('http://'))throw new Error('WEB_ORIGIN must use HTTPS in production');}

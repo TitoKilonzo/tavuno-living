@@ -1,0 +1,2 @@
+import {describe,it,expect} from 'vitest';import {calculateDeliveryFee} from './delivery.service.js';
+describe('delivery fee calculation',()=>{it('waives delivery on qualifying orders',()=>expect(calculateDeliveryFee('Nairobi',2500000)).toBe(0));it('charges the urban rate below the free threshold',()=>expect(calculateDeliveryFee('Nairobi',2499999)).toBe(150000));it('charges the standard rate outside supported metro counties',()=>expect(calculateDeliveryFee('Mombasa',10000)).toBe(300000));});
