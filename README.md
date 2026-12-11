@@ -1,4 +1,4 @@
-# Tavuno Living — Furniture Commerce Platform
+# Tavuno Living | Furniture Commerce Platform
 
 Project directory: `tavuno-living/`. The extracted folder and application branding use the Tavuno Living name.
 
@@ -75,3 +75,8 @@ Create a managed PostgreSQL database and an API Web Service from this repository
 - `PATCH /api/admin/shipments/:id` — admin shipment status/assignment
 
 All list endpoints use bounded pagination. Admin routes require an authenticated ADMIN role. Payment callbacks are idempotent and reconcile against provider status.
+
+
+## Typography and accessibility
+
+The storefront uses Inter for interface and body text and Manrope for display headings. The standard body size is 16px, key product and form text has been enlarged, mobile sizes are separately tuned, and keyboard focus indicators plus reduced-motion support are included.

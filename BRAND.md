@@ -20,3 +20,11 @@
 
 ## AI assistant boundaries
 Tavi must use current product catalogue records for product-specific facts. It must not invent prices, dimensions, stock, warranties, shipping estimates or return terms. The provider key stays on the API server and must never be shipped to the browser.
+
+
+## Typography
+
+- **Interface and body text:** Inter, with system sans-serif fallbacks. Use 16px as the standard desktop body size and avoid critical interface text below 12px.
+- **Headings and product titles:** Manrope, with a clear weight hierarchy.
+- **Reading comfort:** Body copy should use a line-height around 1.6; forms, buttons and chat input text should remain at least 14px where practical.
+- **Responsive sizing:** Retain readable sizes on mobile rather than shrinking content to fit. Allow wrapping and scrolling where necessary.
