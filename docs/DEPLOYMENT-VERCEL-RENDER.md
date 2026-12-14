@@ -66,7 +66,7 @@ Do not seed production automatically. Run the seed command as an intentional one
 4. Install command: `npm install --include=dev --no-fund` (also configured in `vercel.json` so Vite and TypeScript are installed even for production builds).
 5. Build command: `npm run build`.
 6. Output directory: `dist`.
-7. Set `VITE_API_URL` to a non-empty HTTPS Render API origin in Production and Preview, e.g. `https://your-api-service.onrender.com` (no `/api` suffix, path, query, or trailing slash). The Vite config now fails early with a clear message if this is missing or malformed; it will not silently ship a production frontend pointing at localhost.
+7. Set `VITE_API_URL` in Production and Preview to your public HTTPS Render API address. Recommended: `https://your-api-service.onrender.com`. The build also accepts `https://your-api-service.onrender.com/api` and a trailing slash, then normalizes the value to the origin so requests do not become `/api/api/...`. Other paths, credentials, query strings, fragments, and non-HTTPS production URLs are rejected.
 8. The frontend includes `src/vite-env.d.ts` to load Vite's `import.meta.env` TypeScript declarations and type `VITE_API_URL`.
 9. Add your storefront custom domain under Vercel Project → Settings → Domains.
 10. Redeploy after changing environment variables. Vite variables are embedded at build time and are public; never place secrets in `VITE_*` variables.
@@ -106,6 +106,6 @@ After both services deploy:
 ## 8. Troubleshooting the 2026-12-14 deployment logs
 
 - **Vercel `Property 'env' does not exist on type 'ImportMeta'`:** fixed by `apps/web/src/vite-env.d.ts`, which references `vite/client`. The declaration file is inside the frontend TypeScript include path.
-- **Vercel `VITE_API_URL` empty:** set the variable for the Production and Preview environments. The Vite config validates it on production builds and requires an HTTPS origin only.
+- **Vercel `VITE_API_URL` invalid:** set it in Production and Preview to `https://your-api-service.onrender.com`. The frontend accepts that origin or the same URL followed by `/api` (optional trailing slash), strips the optional API suffix, and rejects unrelated paths or query strings. Redeploy after changing the value.
 - **npm esbuild install-script warnings:** the root `package.json` approves the `esbuild` install script only (`allowScripts.esbuild: true`). This is needed for Vite's build tooling; other package install scripts remain governed by npm's policy.
 - **Render cannot find `apps/api/dist/server.js`:** with the current API TypeScript config (`rootDir: "."`), the entry point is emitted to `apps/api/dist/src/server.js`. The API package's `start` script is set to that exact path. Ensure the latest commit is deployed and Render's Start Command is `npm run start -w @tavuno/api`, not a hard-coded `node dist/server.js`.

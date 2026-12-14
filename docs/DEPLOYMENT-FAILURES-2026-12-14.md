@@ -20,4 +20,20 @@ Fix: `apps/api/package.json` starts `node dist/src/server.js`. The Render Start 
 
 ## Required operator configuration
 
-In Vercel, set `VITE_API_URL` in Production and Preview to the public HTTPS origin of the Render API, without `/api` or a trailing path. In Render, keep the root directory at the repository root and start with `npm run start -w @tavuno/api`.
+In Vercel, set `VITE_API_URL` in Production and Preview to the public HTTPS Render API address. The accepted forms are `https://your-api.onrender.com` and `https://your-api.onrender.com/api` (a trailing slash is allowed); the frontend normalizes both to the API origin before appending `/api` to request paths. Other paths, credentials, queries and fragments are rejected. In Render, keep the root directory at the repository root and start with `npm run start -w @tavuno/api`.
+
+
+## 2026-12-14: Vercel rejected an API URL ending in `/api`
+
+Observed error: `VITE_API_URL must be an HTTPS origin only. Do not include /api, a path, query string, or fragment.`
+
+Cause: the Vite production validation accepted only the root origin, while the value entered in the Vercel dashboard included the conventional `/api` suffix. The browser API client also appends `/api` itself, so blindly accepting a suffix without normalizing it could create `/api/api` requests.
+
+Fix: production validation now accepts either the HTTPS origin or the same origin followed by exactly `/api` (optional trailing slash). The browser API client strips the optional suffix and constructs all API requests from the normalized origin. Unknown paths, credentials, query strings, fragments and HTTP production URLs remain invalid.
+
+Vercel examples:
+
+- Recommended: `https://your-api-service.onrender.com`
+- Also accepted: `https://your-api-service.onrender.com/api`
+
+After changing the Vercel environment variable, redeploy both Production and Preview as applicable.
