@@ -6,7 +6,7 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { prisma } from './db.js';
 import { getAllowedOrigins } from './config/origins.js';
 import { originGuard } from './middleware/security.js';
@@ -87,7 +87,7 @@ const shutdown = (signal: string) => {
   shuttingDown = true;
   console.log(`${signal} received; closing Tavuno Living API`);
   server.close(() => {
-    void prisma.$disconnect().catch((error) => {
+    void prisma.$disconnect().catch((error: unknown) => {
       console.error('Database disconnect failed during shutdown', error instanceof Error ? error.name : 'unknown');
     }).finally(() => process.exit(0));
   });

@@ -12,12 +12,15 @@
     "db:generate": "npm run db:generate -w @tavuno/api",
     "db:migrate": "npm run db:migrate -w @tavuno/api",
     "db:seed": "npm run db:seed -w @tavuno/api",
-    "test": "npm run test -w @tavuno/api"
+    "test": "npm run test -w @tavuno/api",
+    "audit": "npm audit --audit-level=moderate",
+    "audit:production": "npm audit --omit=dev --audit-level=moderate"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"
   },
   "engines": {
-    "node": ">=22.18.0"
+    "node": ">=22.18.0",
+    "npm": ">=10.9.0"
   }
 }

@@ -27,7 +27,7 @@ Using `*.vercel.app` for the frontend and `*.onrender.com` for the API puts the 
 6. The Blueprint selects Frankfurt for both new resources. Render does not let you change a service or database region after creation. If you already created the old Blueprint resources in Oregon, keep API and database in Oregon or provision a new Frankfurt database and migrate data; changing `region` in YAML will not move existing data.
 7. Use these commands if creating the API manually instead:
    - Root directory: repository root (leave blank if this repo contains the project files at its root)
-   - Build: `npm install --include=dev --no-audit --no-fund && npm run db:generate -w @tavuno/api && npm run build`
+   - Build: `npm install --include=dev --no-fund && npm run build -w @tavuno/api` (the API workspace `prebuild` lifecycle always runs `prisma generate` before TypeScript compilation; Vercel builds the web workspace separately)
    - Pre-deploy: `npm run db:migrate -w @tavuno/api`
    - Start: `npm run start -w @tavuno/api`
    - Health check: `/api/ready`
@@ -63,13 +63,13 @@ Do not seed production automatically. Run the seed command as an intentional one
 1. In Vercel, choose **Add New → Project** and import the same GitHub repository.
 2. Set **Root Directory** to `apps/web` and allow Vercel to use that directory.
 3. Framework preset: **Vite**. Set the project Node.js version to **22.x** (the frontend folder also includes `.nvmrc` for Node 22.18.0).
-4. Install command: `npm install --include=dev --no-audit --no-fund` (also configured in `vercel.json` so Vite and TypeScript are installed even for production builds).
+4. Install command: `npm install --include=dev --no-fund` (also configured in `vercel.json` so Vite and TypeScript are installed even for production builds).
 5. Build command: `npm run build`.
 6. Output directory: `dist`.
 7. Add `VITE_API_URL` to Production and Preview as needed. For Production, set it to the API origin only, e.g. `https://api.your-domain.tld` (no `/api` suffix and no trailing slash).
 8. Add your storefront custom domain under Vercel Project → Settings → Domains.
 9. Redeploy after changing environment variables. Vite variables are embedded at build time and are public; never place secrets in `VITE_*` variables.
-10. The repository currently has no committed npm lockfile. Generate one locally with `npm install`, commit `package-lock.json`, then change Render and Vercel install commands to `npm ci --include=dev` for deterministic dependency resolution.
+10. The repository currently has no committed npm lockfile. Generate one locally with `npm install --include=dev`, review the generated dependency tree with `npm audit`, commit `package-lock.json`, then change Render and Vercel install commands to `npm ci --include=dev --no-fund` for deterministic dependency resolution. Do not use `npm audit fix --force`; review any required major-version changes individually.
 
 The `apps/web/vercel.json` rewrite supports client-side SPA deep links.
 

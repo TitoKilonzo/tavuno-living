@@ -16,8 +16,8 @@ Production-oriented full-stack furniture commerce starter with a customer storef
 ## Local setup
 1. Install Node.js 22.18+ and PostgreSQL 15+.
 2. Copy `.env.example` to `apps/api/.env` and set `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `WEB_ORIGIN`, and `API_PUBLIC_URL`. Copy `apps/web/.env.example` to `apps/web/.env`.
-3. Run `npm install` (this generates the root `package-lock.json`; commit it before using CI for reproducible installs).
-4. Run `npm run db:generate`, `npm run db:migrate`, `npm run db:seed`. `DATABASE_URL` is the Prisma runtime URL and `DIRECT_URL` is the direct PostgreSQL URL used by Prisma migrations; they may point to the same local database.
+3. Run `npm install --include=dev` (this generates the root `package-lock.json`; review `npm audit`, then commit the lockfile before using CI for reproducible installs).
+4. Run `npm run db:generate`, `npm run db:migrate`, `npm run db:seed`. The API `prebuild` and `pretest` lifecycle hooks also regenerate Prisma Client automatically, so the build cannot compile against an ungenerated client. `DATABASE_URL` is the Prisma runtime URL and `DIRECT_URL` is the direct PostgreSQL URL used by Prisma migrations; they may point to the same local database.
 5. Run `npm run dev`.
 6. Open `http://localhost:5173`; API liveness is at `http://localhost:4000/api/health` and database readiness is at `http://localhost:4000/api/ready`.
 
@@ -41,7 +41,7 @@ Set Pesapal API 3.0 credentials, a registered IPN ID and a public callback URL. 
 The platform includes an internal delivery workflow: delivery fee calculation, address validation, shipment creation, courier assignment, dispatch, status history and tracking reference. Set the optional courier API variables and implement the provider-specific adapter in `apps/api/src/services/delivery.service.ts` when contracting a courier. No fake courier booking is reported as successful.
 
 ## Deployment: Vercel + Render
-See [`docs/DEPLOYMENT-VERCEL-RENDER.md`](./docs/DEPLOYMENT-VERCEL-RENDER.md) for the complete setup, exact Vercel and Render settings, environment variables, custom-domain and cookie guidance, database pooling, payment callback registration, and production verification checklist. The root `render.yaml` provisions the Render API and PostgreSQL. Deploy the Vite frontend from the `apps/web` directory on Vercel.
+See [`docs/DEPLOYMENT-VERCEL-RENDER.md`](./docs/DEPLOYMENT-VERCEL-RENDER.md) and [`docs/BUILD-FAILURE-2026-12-14.md`](./docs/BUILD-FAILURE-2026-12-14.md) for the complete setup, exact Vercel and Render settings, environment variables, custom-domain and cookie guidance, database pooling, payment callback registration, and production verification checklist. The root `render.yaml` provisions the Render API and PostgreSQL. Deploy the Vite frontend from the `apps/web` directory on Vercel.
 
 ## Security / production checklist
 - Use strong unique secrets (32+ random bytes), HTTPS, production provider credentials and restricted database credentials.
