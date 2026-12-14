@@ -13,9 +13,7 @@ For production, use two subdomains under one registrable domain:
 - Storefront: `https://www.your-domain.tld` (Vercel)
 - API: `https://api.your-domain.tld` (Render)
 
-Add the storefront domain to Vercel and the API domain to the Render web service, then follow each dashboard's DNS instructions. Both services must use HTTPS. The browser calls the API cross-origin, but the two hosts remain same-site. This allows the API's secure `SameSite=Lax` session cookie to work predictably with credentialed fetch requests. Keep the storefront host consistent with `WEB_ORIGIN`; if you serve both apex and `www`, list the second exact origin in `WEB_ORIGINS`.
-
-Using `*.vercel.app` for the frontend and `*.onrender.com` for the API puts the cookie on a cross-site request. `SameSite=None; Secure` may be required in that arrangement, and browsers or privacy settings can still block third-party cookies. Do not make that the production auth design; configure same-parent custom domains first.
+Add the storefront domain to Vercel and the API domain to the Render web service, then follow each dashboard's DNS instructions. Both services must use HTTPS. The browser calls the API cross-origin with credentialed fetch requests. In production the API issues its session cookie as `HttpOnly; Secure; SameSite=None`, so login also works when the storefront is on `*.vercel.app` and the API on `*.onrender.com`. Exact-origin CORS plus the API's origin guard on state-changing requests provide CSRF protection. Some browsers block third-party cookies by default, so custom subdomains under one registrable domain remain the most reliable production setup. Keep the storefront host consistent with `WEB_ORIGIN`; if you serve both apex and `www`, list the second exact origin in `WEB_ORIGINS`.
 
 ## 3. Render API + database
 
@@ -27,7 +25,7 @@ Using `*.vercel.app` for the frontend and `*.onrender.com` for the API puts the 
 6. The Blueprint selects Frankfurt for both new resources. Render does not let you change a service or database region after creation. If you already created the old Blueprint resources in Oregon, keep API and database in Oregon or provision a new Frankfurt database and migrate data; changing `region` in YAML will not move existing data.
 7. Use these commands if creating the API manually instead:
    - Root directory: repository root (leave blank if this repo contains the project files at its root)
-   - Build: `npm install --include=dev --no-fund && npm run build -w @tavuno/api` (the API workspace `prebuild` lifecycle always runs `prisma generate` before TypeScript compilation; Vercel builds the web workspace separately)
+   - Build: `npm ci --include=dev --no-audit --no-fund && npm run build -w @tavuno/api` (the API workspace `prebuild` lifecycle always runs `prisma generate` before TypeScript compilation; Vercel builds the web workspace separately)
    - Pre-deploy: `npm run db:migrate -w @tavuno/api`
    - Start: `npm run start -w @tavuno/api` (runs `node dist/src/server.js`; TypeScript emits under `dist/src` because `rootDir` is `.`. Ensure the deployed Git commit contains the updated `apps/api/package.json` start script; old commits still point at `dist/server.js` and will crash at startup.)
    - Health check: `/api/ready`

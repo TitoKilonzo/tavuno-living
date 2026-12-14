@@ -13,7 +13,7 @@ services:
     runtime: node
     plan: 0.5c-512mb
     region: frankfurt
-    buildCommand: npm install --include=dev --no-fund && npm run build -w @tavuno/api
+    buildCommand: npm ci --include=dev --no-audit --no-fund && npm run build -w @tavuno/api
     preDeployCommand: npm run db:migrate -w @tavuno/api
     startCommand: npm run start -w @tavuno/api
     healthCheckPath: /api/ready
