@@ -29,7 +29,7 @@ Using `*.vercel.app` for the frontend and `*.onrender.com` for the API puts the 
    - Root directory: repository root (leave blank if this repo contains the project files at its root)
    - Build: `npm install --include=dev --no-fund && npm run build -w @tavuno/api` (the API workspace `prebuild` lifecycle always runs `prisma generate` before TypeScript compilation; Vercel builds the web workspace separately)
    - Pre-deploy: `npm run db:migrate -w @tavuno/api`
-   - Start: `npm run start -w @tavuno/api`
+   - Start: `npm run start -w @tavuno/api` (runs `node dist/src/server.js`; TypeScript emits under `dist/src` because `rootDir` is `.`. Ensure the deployed Git commit contains the updated `apps/api/package.json` start script; old commits still point at `dist/server.js` and will crash at startup.)
    - Health check: `/api/ready`
 8. `DATABASE_URL` must be Render's **pooled internal connection URL** (`connectionPoolString`). `DIRECT_URL` must be the direct internal URL (`connectionString`) so Prisma migrations bypass PgBouncer.
 9. Keep `NODE_ENV=production`. Render provides `PORT` automatically.
@@ -66,10 +66,11 @@ Do not seed production automatically. Run the seed command as an intentional one
 4. Install command: `npm install --include=dev --no-fund` (also configured in `vercel.json` so Vite and TypeScript are installed even for production builds).
 5. Build command: `npm run build`.
 6. Output directory: `dist`.
-7. Add `VITE_API_URL` to Production and Preview as needed. For Production, set it to the API origin only, e.g. `https://api.your-domain.tld` (no `/api` suffix and no trailing slash).
-8. Add your storefront custom domain under Vercel Project → Settings → Domains.
-9. Redeploy after changing environment variables. Vite variables are embedded at build time and are public; never place secrets in `VITE_*` variables.
-10. The repository currently has no committed npm lockfile. Generate one locally with `npm install --include=dev`, review the generated dependency tree with `npm audit`, commit `package-lock.json`, then change Render and Vercel install commands to `npm ci --include=dev --no-fund` for deterministic dependency resolution. Do not use `npm audit fix --force`; review any required major-version changes individually.
+7. Set `VITE_API_URL` to a non-empty HTTPS Render API origin in Production and Preview, e.g. `https://your-api-service.onrender.com` (no `/api` suffix, path, query, or trailing slash). The Vite config now fails early with a clear message if this is missing or malformed; it will not silently ship a production frontend pointing at localhost.
+8. The frontend includes `src/vite-env.d.ts` to load Vite's `import.meta.env` TypeScript declarations and type `VITE_API_URL`.
+9. Add your storefront custom domain under Vercel Project → Settings → Domains.
+10. Redeploy after changing environment variables. Vite variables are embedded at build time and are public; never place secrets in `VITE_*` variables.
+11. The repository currently has no committed npm lockfile. Generate one locally with `npm install --include=dev`, review the generated dependency tree with `npm audit`, commit `package-lock.json`, then change Render and Vercel install commands to `npm ci --include=dev --no-fund` for deterministic dependency resolution. Do not use `npm audit fix --force`; review any required major-version changes individually.
 
 The `apps/web/vercel.json` rewrite supports client-side SPA deep links.
 
@@ -100,3 +101,11 @@ After both services deploy:
 - Test database restore, payment callback retries, low-stock/concurrent checkout and failed delivery updates.
 - Keep API and database in the same Render region. If scaling the API horizontally, re-check pool limits and add shared rate-limit storage; the default in-memory limiter is per instance.
 - Add object storage/CDN for product images before large catalog growth; don't depend on external image URLs as permanent production assets.
+
+
+## 8. Troubleshooting the 2026-12-14 deployment logs
+
+- **Vercel `Property 'env' does not exist on type 'ImportMeta'`:** fixed by `apps/web/src/vite-env.d.ts`, which references `vite/client`. The declaration file is inside the frontend TypeScript include path.
+- **Vercel `VITE_API_URL` empty:** set the variable for the Production and Preview environments. The Vite config validates it on production builds and requires an HTTPS origin only.
+- **npm esbuild install-script warnings:** the root `package.json` approves the `esbuild` install script only (`allowScripts.esbuild: true`). This is needed for Vite's build tooling; other package install scripts remain governed by npm's policy.
+- **Render cannot find `apps/api/dist/server.js`:** with the current API TypeScript config (`rootDir: "."`), the entry point is emitted to `apps/api/dist/src/server.js`. The API package's `start` script is set to that exact path. Ensure the latest commit is deployed and Render's Start Command is `npm run start -w @tavuno/api`, not a hard-coded `node dist/server.js`.
