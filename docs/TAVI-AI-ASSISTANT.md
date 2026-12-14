@@ -17,7 +17,7 @@ API service environment variables:
 
 ```dotenv
 OPENAI_API_KEY=your-server-side-provider-key
-OPENAI_MODEL=gpt-6.2-astra
+OPENAI_MODEL=gpt-6.2-sol
 ```
 
 Keep these variables in Render's API service secrets. Never prefix the key with `VITE_`, place it in web environment configuration, commit it, or return it to the browser. The provider request uses the OpenAI Responses API.

@@ -1,4 +1,4 @@
-# Tavuno Living | Furniture Commerce Platform
+# Tavuno Living — Furniture Commerce Platform
 
 Project directory: `tavuno-living/`. The extracted folder and application branding use the Tavuno Living name.
 
@@ -15,18 +15,18 @@ Production-oriented full-stack furniture commerce starter with a customer storef
 
 ## Local setup
 1. Install Node.js 22.18+ and PostgreSQL 15+.
-2. Copy `.env.example` to `apps/api/.env` and set `DATABASE_URL`, `JWT_SECRET`, `WEB_ORIGIN`, and `API_PUBLIC_URL`. Copy `apps/web/.env.example` to `apps/web/.env`.
-3. Run `npm install`.
-4. Run `npm run db:generate`, `npm run db:migrate`, `npm run db:seed`.
+2. Copy `.env.example` to `apps/api/.env` and set `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `WEB_ORIGIN`, and `API_PUBLIC_URL`. Copy `apps/web/.env.example` to `apps/web/.env`.
+3. Run `npm install` (this generates the root `package-lock.json`; commit it before using CI for reproducible installs).
+4. Run `npm run db:generate`, `npm run db:migrate`, `npm run db:seed`. `DATABASE_URL` is the Prisma runtime URL and `DIRECT_URL` is the direct PostgreSQL URL used by Prisma migrations; they may point to the same local database.
 5. Run `npm run dev`.
-6. Open `http://localhost:5173`; API health is at `http://localhost:4000/api/health`.
+6. Open `http://localhost:5173`; API liveness is at `http://localhost:4000/api/health` and database readiness is at `http://localhost:4000/api/ready`.
 
 The seed creates sample furniture products and a development admin account only when `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` are explicitly set in `apps/api/.env`. Never use development credentials in production.
 
 ## Tavi AI shopping assistant
 Tavi is a catalogue-grounded furniture shopping assistant exposed through `POST /api/assistant/chat`. It queries active products from PostgreSQL and provides only a bounded live catalogue context to the model. Only matching catalogue records are shown as product cards beneath a response. Tavi is instructed not to invent product specifications, prices, stock, warranties, delivery estimates or store policies, and it cannot place orders, take payments or access private customer/order information.
 
-Set `OPENAI_API_KEY` and optionally `OPENAI_MODEL` in the API service environment. The model key is read only by the API server and must never be prefixed with `VITE_` or added to frontend environment variables. The default model is `gpt-6.2-astra`. The API applies message-length validation and a per-IP rate limit. Chat transcripts are not written to the application database; the current browser session holds the displayed messages.
+Set `OPENAI_API_KEY` and optionally `OPENAI_MODEL` in the API service environment. The model key is read only by the API server and must never be prefixed with `VITE_` or added to frontend environment variables. The default model is `gpt-6.2-sol`. The API applies message-length validation and a per-IP rate limit. Chat transcripts are not written to the application database; the current browser session holds the displayed messages.
 
 Tavi requires network access to the OpenAI Responses API. Without a valid server-side key, the endpoint returns an explicit service-not-configured response rather than a simulated answer.
 
@@ -40,19 +40,12 @@ Set Pesapal API 3.0 credentials, a registered IPN ID and a public callback URL. 
 ### Delivery
 The platform includes an internal delivery workflow: delivery fee calculation, address validation, shipment creation, courier assignment, dispatch, status history and tracking reference. Set the optional courier API variables and implement the provider-specific adapter in `apps/api/src/services/delivery.service.ts` when contracting a courier. No fake courier booking is reported as successful.
 
-## Render deployment
-Create a managed PostgreSQL database and an API Web Service from this repository.
-- Root directory: repository root
-- Build command: `npm install && npm run db:generate -w @tavuno/api && npm run build`
-- Start command: `npm run start -w @tavuno/api`
-- Set all required environment variables in Render. Set `NODE_ENV=production`, `WEB_ORIGIN` to the deployed frontend origin, `API_PUBLIC_URL` to the API origin, and `DATABASE_URL` to Render PostgreSQL's internal URL.
-- The included `render.yaml` runs `npm run db:migrate -w @tavuno/api` as a pre-deploy command. If you configure the service manually, add the same pre-deploy command. Do not run destructive schema sync in production.
-- Deploy the web app to Vercel with `VITE_API_URL` set to the Render API origin.
-- Configure Daraja and Pesapal callbacks/IPN URLs to the public Render API endpoints.
+## Deployment: Vercel + Render
+See [`docs/DEPLOYMENT-VERCEL-RENDER.md`](./docs/DEPLOYMENT-VERCEL-RENDER.md) for the complete setup, exact Vercel and Render settings, environment variables, custom-domain and cookie guidance, database pooling, payment callback registration, and production verification checklist. The root `render.yaml` provisions the Render API and PostgreSQL. Deploy the Vite frontend from the `apps/web` directory on Vercel.
 
 ## Security / production checklist
 - Use strong unique secrets (32+ random bytes), HTTPS, production provider credentials and restricted database credentials.
-- Set `WEB_ORIGIN` to one exact trusted origin. Do not use wildcard CORS.
+- Set `WEB_ORIGIN` to the exact production storefront origin and add only specific additional origins in `WEB_ORIGINS`. Wildcard CORS is not supported. Use same-parent custom domains for the storefront and API so secure session cookies remain same-site.
 - Enable provider webhook/IPN endpoints only after registering the correct public URLs.
 - Configure a managed secrets store, database backups/PITR, uptime monitoring and centralized error tracking.
 - Add a CDN and object storage for production product imagery; sample images use optimized Unsplash image URLs.

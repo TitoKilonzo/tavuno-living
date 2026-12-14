@@ -114,7 +114,7 @@ assistantRouter.post('/chat', asyncHandler(async (req, res) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: process.env.OPENAI_MODEL || 'gpt-6.2-astra',
+        model: process.env.OPENAI_MODEL || 'gpt-6.2-sol',
         instructions,
         input,
         max_output_tokens: 450,
